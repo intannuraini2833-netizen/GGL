@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi: Konsumsi Gula, Garam, dan Lemak</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff; /* Warna latar biru muda untuk nuansa sehat */
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50; /* Warna biru gelap */
+        }
+        .game-container {
+            background-color: #ffffff;
+            border: 2px solid #3498db;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-radius: 10px;
+        }
+        .food-button {
+            background-color: #2ecc71; /* Hijau untuk makanan sehat */
+            color: white;
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .food-button.unhealthy {
+            background-color: #e74c3c; /* Merah untuk makanan tidak sehat */
+        }
+        .status-bar {
+            width: 80%;
+            margin: 10px auto;
+            background-color: #ecf0f1;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .status-bar div {
+            height: 20px;
+            background-color: #f1c40f; /* Kuning untuk indikator */
+            width: 0%; /* Awalnya 0% */
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Game Edukasi: Konsumsi Gula, Garam, dan Lemak</h1>
+        <p>Selamat datang! Pilih 5 makanan dari daftar di bawah. Tujuannya adalah menjaga asupan harian di bawah batas: Gula (50g), Garam (5g), Lemak (70g). Pilihanmu akan memengaruhi kesehatanmu!</p>
+        <p id="instruction">Pilih makanan: <span id="choices-left">5</span> sisa</p>
+        
+        <!-- Status Bar untuk Gula, Garam, dan Lemak -->
+        <div>
+            <p>Level Gula: <div class="status-bar"><div id="gula-bar"></div></div></p>
+            <p>Level Garam: <div class="status-bar"><div id="garam-bar"></div></div></p>
+            <p>Level Lemak: <div class="status-bar"><div id="lemak-bar"></div></div></p>
+        </div>
+        
+        <!-- Tombol Makanan -->
+        <div id="food-options">
+            <button class="food-button" onclick="chooseFood('Apel', 10, 0, 0)">Apel (Gula: 10g)</button>
+            <button class="food-button unhealthy" onclick="chooseFood('Permen', 50, 0, 5)">Permen (Gula: 50g)</button>
+            <button class="food-button unhealthy" onclick="chooseFood('Keripik', 5, 10, 15)">Keripik (Gula: 5g, Garam: 10g)</button>
+            <button class="food-button" onclick="chooseFood('Salad', 2, 1, 1)">Salad (Gula: 2g, Garam: 1g)</button>
+            <button class="food-button unhealthy" onclick="chooseFood('Coklat', 30, 0, 20)">Coklat (Gula: 30g, Lemak: 20g)</button>
+            <button class="food-button" onclick="chooseFood('Ayam Panggang', 0, 2, 10)">Ayam Panggang (Garam: 2g, Lemak: 10g)</button>
+        </div>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        let totalGula = 0;
+        let totalGaram = 0;
+        let totalLemak = 0;
+        let choicesLeft = 5;
+
+        function chooseFood(nama, gula, garam, lemak) {
+            if (choicesLeft > 0) {
+                totalGula += gula;
+                totalGaram += garam;
+                totalLemak += lemak;
+                choicesLeft--;
+                document.getElementById('choices-left').innerText = choicesLeft;
+                
+                // Update status bar
+                updateStatusBar('gula-bar', totalGula, 50);
+                updateStatusBar('garam-bar', totalGaram, 5);
+                updateStatusBar('lemak-bar', totalLemak, 70);
+                
+                if (choicesLeft === 0) {
+                    checkResult();
+                }
+            }
+        }
+
+        function updateStatusBar(id, value, max) {
+            const bar = document.getElementById(id);
+            const percentage = (value / max) * 100;
+            bar.style.width = percentage + '%';
+            if (percentage > 100) bar.style.backgroundColor = '#e74c3c'; // Merah jika melebihi
+            else bar.style.backgroundColor = '#2ecc71'; // Hijau jika aman
+        }
+
+        function checkResult() {
+            let message = '';
+            if (totalGula <= 50 && totalGaram <= 5 && totalLemak <= 70) {
+                message = 'Selamat! Kamu menang. Pola makanmu sehat. Ingat, mengonsumsi gula, garam, dan lemak secukupnya dapat mencegah obesitas dan penyakit jantung.';
+            } else {
+                message = 'Maaf, kamu kalah. Asupanmu melebihi batas. Fakta: Konsumsi berlebih bisa menyebabkan diabetes, tekanan darah tinggi, dan masalah kesehatan lainnya. Coba lagi untuk pola makan yang lebih sehat!';
+            }
+            document.getElementById('result').innerHTML = message + '<br><button onclick="resetGame()">Main Lagi</button>';
+        }
+
+        function resetGame() {
+            totalGula = 0;
+            totalGaram = 0;
+            totalLemak = 0;
+            choicesLeft = 5;
+            document.getElementById('choices-left').innerText = choicesLeft;
+            updateStatusBar('gula-bar', 0, 50);
+            updateStatusBar('garam-bar', 0, 5);
+            updateStatusBar('lemak-bar', 0, 70);
+            document.getElementById('result').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
